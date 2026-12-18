@@ -93,4 +93,3 @@ test "$(http_status "$todo_base/items/$task_id")" = 404
 echo 'PASS: both records survived container recreation with the same volumes'
 echo 'PASS: task deletion and 404 for missing records'
 echo "Images available locally: $todo_image and $short_image"
-
