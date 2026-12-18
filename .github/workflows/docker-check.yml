@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested images to Docker Hub
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,3 +23,21 @@ jobs:
         env:
           DOCKER_TEST_CONTEXT: default
         run: bash scripts/check-docker.sh
+      - name: Publish tested images to Docker Hub
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        env:
+          DOCKERHUB_USERNAME: pumpkins4ever
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "Set the DOCKERHUB_TOKEN repository secret before publishing." >&2
+            exit 1
+          fi
+          printf '%s' "$DOCKERHUB_TOKEN" |
+            docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          for image in todo-service shorturl-service; do
+            tag="$DOCKERHUB_USERNAME/$image:latest"
+            docker tag "$image:latest" "$tag"
+            docker push "$tag"
+          done

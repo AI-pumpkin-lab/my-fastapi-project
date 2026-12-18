@@ -35,7 +35,7 @@ start_services() {
   docker_local run -d --name "$short_container" -p 127.0.0.1:8001:80 \
     -v "$short_volume:/app/data" "$short_image" >/dev/null
   for base in "$todo_base" "$short_base"; do
-    curl -fsS --max-time 2 --retry 20 --retry-delay 1 --retry-connrefused \
+    curl -fsS --max-time 2 --retry 20 --retry-delay 1 --retry-all-errors \
       "$base/docs" >/dev/null
   done
 }
